@@ -1,10 +1,8 @@
-//TO-DO
-// * Önceki yanlışlara kadar geri gidip onu temizleyebilme olmalı. ---> ÇALIŞMIYOR!!!
-
 const textContainer = document.getElementById("text-container");
 const hiddenTextInput = document.getElementById("hidden-text-input");
 const endText = document.getElementById("end-text");
 const restartButton = document.getElementById("restart-button");
+const playAgainButton = document.getElementById("play-again-button");
 const scoreboard = document.getElementById("scoreboard");
 const timer = document.getElementById("timer");
 const timeButtons = document.querySelectorAll(".time-buttons");
@@ -22,51 +20,62 @@ const timeIsUpText = document.getElementById("time-is-up-text");
 const letterRegex = /^[\p{L}\p{N}\p{P}\p{S}\s]$/u;
 
 let pressCount = 0;
-let finishTime;
 let selectedTime = parseInt(localStorage.getItem("selectedTime"), 10) || 30;
 let selectedTextType = localStorage.getItem("selectedTextType") || "Quotes";
 let timeLeft = selectedTime;
 let countdown;
 let elapsedTime = 0;
 let percentage = 0;
-
 let letters = [];
 let currentIndex = 0;
 
 function updateCaret() {
-
   letters.forEach(letter => letter.classList.remove("current-caret"));
 
   if (letters[currentIndex]) {
     letters[currentIndex].classList.add("current-caret");
+
+    const rect = letters[currentIndex].getBoundingClientRect();
+    hiddenTextInput.style.top = `${rect.top}px`;
+    hiddenTextInput.style.left = `${rect.left}px`;
   }
+}
+
+function canDeleteBack() {
+  if (currentIndex === 0) return false;
+
+  const prevChar = letters[currentIndex - 1];
+  const isSpace = prevChar.textContent === "\u00A0" || prevChar.textContent === " ";
+
+  if (isSpace && prevChar.classList.contains("correct")) {
+    let i = currentIndex - 2;
+    while (i >= 0 && letters[i].textContent !== "\u00A0" && letters[i].textContent !== " ") {
+      if (letters[i].classList.contains("incorrect")) {
+        return true;
+      }
+      i--;
+    }
+    return false;
+  }
+
+  return true;
 }
 
 async function getQuotesText() {
   try {
-
     const url = `/texts/quotes/english.json`;
     const response = await fetch(url);
     const textData = await response.json();
-
     const textArray = textData.quotes;
-
     const randomTextIndex = Math.floor(Math.random() * textArray.length);
     const loadedText = textArray[randomTextIndex].text;
-    const loadedTextSource = textArray[randomTextIndex].source;
-    const loadedTextLength = textArray[randomTextIndex].length;
-    const loadedTextID = textArray[randomTextIndex].id;
-
-    console.log(`Loaded Text is: ${loadedText}`);
-    console.log(`Source: ${loadedTextSource}, Length: ${loadedTextLength}, ID: ${loadedTextID}`);
 
     return loadedText;
 
   } catch (error) {
-    console.error(error);
+    console.error("An error occurred!", error);
   }
 }
-
 
 async function getRandomWordsText() {
   try {
@@ -74,25 +83,21 @@ async function getRandomWordsText() {
     const response = await fetch(url);
     const textData = await response.json();
     const selectedWordsArray = [];
-    let selectedRandomWord;
-
     const textArray = textData.words;
+    let selectedRandomWord;
 
     for (let i = 0; i < 30; i++) {
       const randomTextIndex = Math.floor(Math.random() * textArray.length);
       selectedRandomWord = textArray[randomTextIndex];
-
       selectedWordsArray.push(selectedRandomWord);
-      console.log(`Selected Random Word is: ${selectedRandomWord}`);
     }
 
     return selectedWordsArray.join(" ").trim();
 
   } catch (error) {
-    console.error(error);
+    console.error("An error occurred!", error);
   }
 }
-
 
 function renderWords(text) {
   const wordsArray = text.split(' ');
@@ -115,29 +120,21 @@ function renderWords(text) {
 }
 
 async function loadText(textType) {
-
   let selectedText;
 
   if (textType === "Quotes") {
     selectedText = await getQuotesText();
-
   } else if (textType === "Random Words") {
     selectedText = await getRandomWordsText();
-
   } else {
     selectedText = await getQuotesText();
   }
 
-
-  console.log(`Selected Text is ${selectedText}`);
-
   renderWords(selectedText);
 }
 
-//eski kod bitiş
-
 window.addEventListener("load", () => {
-  hiddenTextInput.focus();
+  hiddenTextInput.focus({ preventScroll: true });
 
   textTypeButtons.forEach((btn) => {
     if (btn.textContent === selectedTextType) {
@@ -145,7 +142,7 @@ window.addEventListener("load", () => {
     } else {
       btn.classList.remove("active");
     }
-  })
+  });
 
   timeButtons.forEach((btn) => {
     if (parseInt(btn.textContent, 10) === selectedTime) {
@@ -153,20 +150,18 @@ window.addEventListener("load", () => {
     } else {
       btn.classList.remove("active");
     }
-  })
+  });
 
   loadText(selectedTextType);
 });
 
-document.addEventListener("click", () => {
-  hiddenTextInput.focus();
+textContainer.addEventListener("click", () => {
+  if (!endResultBox.open) {
+    hiddenTextInput.focus({ preventScroll: true });
+  }
 });
 
-textContainer.addEventListener("click", () => {
-  hiddenTextInput.focus();
-})
-
-hiddenTextInput.addEventListener("input", (event) => {
+hiddenTextInput.addEventListener("input", () => {
   if (hiddenTextInput.readOnly) {
     return;
   }
@@ -174,10 +169,9 @@ hiddenTextInput.addEventListener("input", (event) => {
   startTypingText.style.display = "none";
   const inputValue = hiddenTextInput.value;
   const currentLetterSpan = letters[currentIndex];
-  console.log("input value:", inputValue);
   if (inputValue.length > currentIndex) {
     const typedChar = inputValue[currentIndex];
-    const targetChar = currentLetterSpan.innerText;
+    const targetChar = currentLetterSpan.textContent;
 
     if (typedChar === targetChar || (typedChar === " " && targetChar === "\u00A0")) {
       currentLetterSpan.classList.add("correct");
@@ -190,7 +184,6 @@ hiddenTextInput.addEventListener("input", (event) => {
     updateCaret();
 
     if (letters.length === currentIndex) {
-
       clearInterval(countdown);
 
       elapsedTime = selectedTime - timeLeft;
@@ -198,10 +191,10 @@ hiddenTextInput.addEventListener("input", (event) => {
       hiddenTextInput.readOnly = true;
 
       textContainer.style.filter = "blur(3px)";
-      endText.innerText = "You have completed the test."
-      finishTimeText.innerText = `Completed in ${elapsedTime} seconds.`;
+      endText.textContent = "You have completed the test.";
+      finishTimeText.textContent = `Completed in ${elapsedTime} seconds.`;
       timer.style.display = "none";
-      congrats.innerText = "Congratulations! You have completed the test in time!"
+      congrats.textContent = "Congratulations! You have completed the test in time!";
       confetti({ count: 2500, position: { x: window.innerWidth / 2, y: window.innerHeight / 2 } });
 
       endResultBox.showModal();
@@ -209,48 +202,62 @@ hiddenTextInput.addEventListener("input", (event) => {
       const incorrectAmount = document.getElementsByClassName("incorrect").length;
       const correctAmount = document.getElementsByClassName("correct").length;
       const totalAmount = letters.length;
-      const netWpm = Math.round((((totalAmount / 5) - (incorrectAmount / 5)) * 60) / selectedTime);
-      const rawWpm = Math.round((totalAmount / 5) * (60 / selectedTime));
+      const safeElapsed = Math.max(elapsedTime, 1);
+      const netWpm = Math.max(0, Math.round((((totalAmount / 5) - (incorrectAmount / 5)) * 60) / safeElapsed));
+      const rawWpm = Math.round((totalAmount / 5) * (60 / safeElapsed));
 
       percentage = Math.round((correctAmount * 100) / totalAmount);
-      scoreboard.innerHTML = `<p id="scoreboard">${correctAmount}/${totalAmount} (${percentage}%) Correct</p>`;
-      netWpmText.innerText = `Net Words per Minute (WPM): ${netWpm} [Incorrect words are not included]`;
-      rawWpmText.innerText = `Raw Words per Minute (WPM): ${rawWpm} [All keystrokes are calculated]`;
-
-      hiddenTextInput.readOnly = true;
+      scoreboard.textContent = `${correctAmount}/${totalAmount} (${percentage}%) Correct`;
+      netWpmText.textContent = `Net Words per Minute (WPM): ${netWpm} [Incorrect words are not included]`;
+      rawWpmText.textContent = `Raw Words per Minute (WPM): ${rawWpm} [All keystrokes are calculated]`;
     }
-
   }
-})
+});
 
 hiddenTextInput.addEventListener("keydown", (event) => {
   if (event.key === "Backspace") {
+    event.preventDefault();
 
     if (timeLeft < 0 || currentIndex === letters.length || hiddenTextInput.readOnly) {
-      event.preventDefault();
       return;
     }
 
-    if ((currentIndex > 0) && (letters[currentIndex - 1].classList.contains("incorrect"))) { // && (letters[currentIndex - 1].classList.contains("incorrect")) kısmını kaldırırsak
-      currentIndex--;                                                                        // Her şey silinebilir oluyor ama doğru yazılan kelimeler de silinebilir oluyor
-
-      const previousLetterSpan = letters[currentIndex];
-      previousLetterSpan.classList.remove("correct", "incorrect");
-      updateCaret();
-    } else {
-      event.preventDefault();
+    if (!canDeleteBack()) {
+      return;
     }
+
+    if (event.ctrlKey || event.metaKey) {
+      if (currentIndex > 0 && (letters[currentIndex - 1].textContent === "\u00A0" || letters[currentIndex - 1].textContent === " ")) {
+        currentIndex--;
+        letters[currentIndex].classList.remove("correct", "incorrect");
+      }
+
+      while (currentIndex > 0 && letters[currentIndex - 1].textContent !== "\u00A0" && letters[currentIndex - 1].textContent !== " ") {
+        currentIndex--;
+        letters[currentIndex].classList.remove("correct", "incorrect");
+      }
+
+      hiddenTextInput.value = hiddenTextInput.value.slice(0, currentIndex);
+      updateCaret();
+      return;
+    }
+
+    currentIndex--;
+    letters[currentIndex].classList.remove("correct", "incorrect");
+    hiddenTextInput.value = hiddenTextInput.value.slice(0, currentIndex);
+    updateCaret();
   }
-})
+});
 
 restartButton.addEventListener("click", () => {
   location.reload();
 });
 
-console.log(`Time left is ${timeLeft}`);
+playAgainButton.addEventListener("click", () => {
+  location.reload();
+});
 
 hiddenTextInput.addEventListener("keydown", (event) => {
-
   if (hiddenTextInput.readOnly) {
     event.preventDefault();
     return;
@@ -266,62 +273,52 @@ hiddenTextInput.addEventListener("keydown", (event) => {
     timer.style.color = "#e2b714";
     timer.style.fontWeight = "bold";
     timer.style.fontSize = "30px";
-    timer.innerText = `${timeLeft}`;
+    timer.textContent = `${timeLeft}`;
     if (pressCount === 0) {
       pressCount++;
-
 
       countdown = setInterval(() => {
         if (timeLeft <= 0) {
           clearInterval(countdown);
-          timer.innerText = "Time is up!";
+          timer.textContent = "Time is up!";
           endResultBox.showModal();
 
           const incorrectAmount = document.getElementsByClassName("incorrect").length;
           const correctAmount = document.getElementsByClassName("correct").length;
-          const totalAmount = letters.length;
-          percentage = Math.round((correctAmount * 100) / totalAmount);
-          scoreboard.innerHTML = `<p id="scoreboard">${correctAmount}/${totalAmount} (${percentage}%) Correct</p>`;
+          const typedAmount = correctAmount + incorrectAmount;
+          percentage = typedAmount > 0 ? Math.round((correctAmount * 100) / typedAmount) : 0;
 
           hiddenTextInput.readOnly = true;
           textContainer.style.filter = "blur(3px)";
 
-          const netWpm = (Math.round((((totalAmount / 5) - (incorrectAmount / 5)) * 60) / selectedTime * 100)) / 100;
-          const rawWpm = Math.round((totalAmount / 5) * (60 / selectedTime));
+          const netWpm = Math.max(0, Math.round((((typedAmount / 5) - (incorrectAmount / 5)) * 60) / selectedTime * 100) / 100);
+          const rawWpm = Math.round((typedAmount / 5) * (60 / selectedTime));
 
-          timeIsUpText.innerText = `Sorry, time is up :(`
-          scoreboard.innerHTML = `<p id="scoreboard">${correctAmount}/${totalAmount} (${percentage}%) Correct</p>`;
-          netWpmText.innerText = `Net Words per Minute (WPM): ${netWpm} [Incorrect words are not included]`;
-          rawWpmText.innerText = `Raw Words per Minute (WPM): ${rawWpm} [All keystrokes are calculated]`;
-          // Bu kısmı "pop-over'lar" ile yap.
+          timeIsUpText.textContent = `Sorry, time is up :(`;
+          scoreboard.textContent = `${correctAmount}/${typedAmount} (${percentage}%) Correct`;
+          netWpmText.textContent = `Net Words per Minute (WPM): ${netWpm} [Incorrect words are not included]`;
+          rawWpmText.textContent = `Raw Words per Minute (WPM): ${rawWpm} [All keystrokes are calculated]`;
 
         } else {
           timeLeft--;
-          timer.innerText = `${timeLeft}`
+          timer.textContent = `${timeLeft}`;
         }
-
       }, 1000);
-
     }
-
   } else {
     event.preventDefault();
   }
-})
+});
 
 timeButtons.forEach((button) => {
-
   button.addEventListener("click", () => {
-
     if (pressCount > 0 || hiddenTextInput.readOnly) {
       return;
-
     } else {
       timeButtons.forEach((btn) => btn.classList.remove("active"));
       button.classList.add("active");
       selectedTime = parseInt(button.textContent, 10);
       localStorage.setItem("selectedTime", selectedTime);
-      console.log(`Selected time is ${selectedTime}`);
       timeLeft = selectedTime;
     }
   });
@@ -331,15 +328,38 @@ textTypeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     if (pressCount > 0 || hiddenTextInput.readOnly) {
       return;
-
     } else {
       textTypeButtons.forEach((btn) => btn.classList.remove("active"));
       button.classList.add("active");
       selectedTextType = button.textContent;
       localStorage.setItem("selectedTextType", selectedTextType);
-      console.log(`Selected text type is ${selectedTextType}`);
       loadText(selectedTextType);
     }
   });
 });
 
+const themeToggle = document.getElementById("theme-toggle");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("theme", theme);
+  themeToggle.innerHTML = theme === "light" ? moonIcon : sunIcon;
+  if (themeMeta) {
+    themeMeta.setAttribute("content", theme === "light" ? "#f8f9fa" : "#1e2024");
+  }
+}
+
+const savedTheme = localStorage.getItem("theme") || "dark";
+applyTheme(savedTheme);
+
+themeToggle.addEventListener("click", () => {
+  const current = document.documentElement.getAttribute("data-theme");
+  applyTheme(current === "light" ? "dark" : "light");
+  if (!endResultBox.open) {
+    hiddenTextInput.focus({ preventScroll: true });
+  }
+});

@@ -4,48 +4,94 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Typing Test – yakan.dev</title>
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
-    <link rel="stylesheet" href="style.css">
+
+    <!-- Primary SEO -->
+    <meta name="description" content="A fast, minimal typing speed test by Burak Yakan. Practice with English quotes or random words, track your Net/Raw WPM, and monitor your accuracy.">
     <meta name="author" content="Burak Yakan">
     <meta name="robots" content="index, follow">
-    <meta name="description" content="A typing test app.">
+    <meta name="theme-color" content="#1e2024">
+    <link rel="canonical" href="https://typingtest.yakan.dev/">
 
-    <script src="https://cdn.jsdelivr.net/npm/@hiseb/confetti@2.2.0/dist/confetti.min.js"></script>
-    <script>
-        confetti();
+    <!-- Favicon & PWA -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="apple-touch-icon" href="/favicon.ico?v=2">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://typingtest.yakan.dev/">
+    <meta property="og:title" content="Typing Test – yakan.dev">
+    <meta property="og:description" content="Test your typing speed with English quotes or random words. Real-time Net/Raw WPM and accuracy tracking.">
+    <meta property="og:site_name" content="Typing Test">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Typing Test – yakan.dev">
+    <meta name="twitter:description" content="Test your typing speed with English quotes or random words. Real-time Net/Raw WPM and accuracy tracking.">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Typing Test",
+      "url": "https://typingtest.yakan.dev/",
+      "description": "A fast, minimal typing speed test featuring English quotes and random words modes with Net WPM, Raw WPM, and accuracy calculation.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "author": {
+        "@type": "Person",
+        "name": "Burak Yakan",
+        "url": "https://yakan.dev"
+      }
+    }
     </script>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@hiseb/confetti@2.2.0/dist/confetti.min.js" defer></script>
 </head>
 <body>
     <header>
-        <h1>GorillaType</h1>
-    </header>
+    <div class="header-inner">
+        <h1>Typing Test</h1>
+        <button type="button" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button>
+    </div>
+</header>
+
     <main>
         <hr>
         <p>Select Time</p>
-        <div class="time-select-box">
-            <button class="time-buttons">5</button>
-            <button class="time-buttons">15</button>
-            <button class="time-buttons">30</button>
-            <button class="time-buttons">60</button>
-            <button class="time-buttons">120</button>
-            
+        <div class="time-select-box" role="group" aria-label="Select test duration in seconds">
+            <button type="button" class="time-buttons">5</button>
+            <button type="button" class="time-buttons">15</button>
+            <button type="button" class="time-buttons">30</button>
+            <button type="button" class="time-buttons">60</button>
+            <button type="button" class="time-buttons">120</button>
         </div>
 
-        <div class="text-type-select-box">
-            <button class="text-type-buttons">Quotes</button>
-            <button class="text-type-buttons">Random Words</button>
+        <div class="text-type-select-box" role="group" aria-label="Select text mode">
+            <button type="button" class="text-type-buttons">Quotes</button>
+            <button type="button" class="text-type-buttons">Random Words</button>
         </div>
 
-        
-        <p id="timer"></p>
+        <p id="timer" aria-live="polite"></p>
         <p id="start-typing-text"><i>Start Typing to Begin...</i></p>
-         
-        <div id="text-container"></div>
-         
-        <input type="text" id="hidden-text-input" autofocus autocomplete="off">
 
-        <dialog id="end-result-box">
-            <h2>Scoreboard</h2>
+        <div id="text-container" aria-label="Typing text area"></div>
+
+        <input
+            type="text"
+            id="hidden-text-input"
+            aria-label="Hidden typing input"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            autofocus
+        >
+
+        <dialog id="end-result-box" aria-labelledby="scoreboard-title">
+            <h2 id="scoreboard-title">Scoreboard</h2>
             <hr>
             <p id="congrats"></p>
             <p id="time-is-up-text"></p>
@@ -54,20 +100,27 @@
             <p id="net-wpm-text"></p>
             <p id="raw-wpm-text"></p>
             <p id="scoreboard"></p>
-            <button id="restart-button">Play Again</button>
+            <button type="button" id="play-again-button">Play Again</button>
         </dialog>
 
-        
-        <button id="restart-button">Restart Test</button>
-
+        <button type="button" id="restart-button">Restart Test</button>
     </main>
-    <footer>
-        <p>Burak Yakan © 2026 – <a href="https://yakan.dev" target="_blank">yakan.dev</a></p>
-        <p><a href="https://github.com/burakyakan/typing-test">Source Code</a></p>
-    </footer>
-    
-    <script src="script.js"></script>
-    
 
+    <footer class="site-footer">
+        <p>© 2026 Burak Yakan</p>
+        <nav aria-label="Footer links" class="footer-links">
+            <a href="https://github.com/burakyakan/typing-test" target="_blank" rel="noopener noreferrer">Source Code</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/burakyakan" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://linkedin.com/in/burakyakan" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:burak@yakan.dev">Email</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://yakan.dev" target="_blank" rel="noopener noreferrer">yakan.dev</a>
+        </nav>
+    </footer>
+
+    <script src="script.js"></script>
 </body>
 </html>

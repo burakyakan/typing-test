@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 – Typing Test</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 1.25rem;
+            padding: 3rem 1.25rem;
+            flex: 1;
+        }
+
+        .error-caret {
+            display: inline-block;
+            width: 4px;
+            height: 0.85em;
+            background-color: var(--accent);
+            border-radius: 2px;
+            animation: caret-blink 1s step-end infinite;
+        }
+
+        .error-title {
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .error-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 380px;
+            line-height: 1.6;
+        }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1a1c20;
+            background-color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 0.65rem 1.5rem;
+            text-decoration: none;
+            margin-top: 0.5rem;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .error-code {
+          font-family: var(--font-mono);
+          font-size: clamp(3.5rem, 10vw, 5.5rem);
+          font-weight: 700;
+          color: var(--text-main);
+          line-height: 1;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.15rem;
+      }
+
+      .home-link {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-family: var(--font-sans);
+          font-size: 0.9rem;
+          font-weight: 500;
+          color: var(--text-main);
+          background-color: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
+          padding: 0.65rem 1.5rem;
+          text-decoration: none;
+          margin-top: 0.5rem;
+          transition: all 0.15s ease;
+      }
+
+      .home-link:hover {
+          background-color: var(--bg);
+          border-color: var(--text-dim);
+          transform: translateY(-1px);
+      }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1>Typing Test</h1>
+            <button type="button" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button>
+        </div>
+    </header>
+
+    <main class="error-container">
+        <div class="error-code">404<span class="error-caret" aria-hidden="true"></span></div>
+        <h2 class="error-title">Oops. Wrong key pressed.</h2>
+        <p class="error-desc">Sorry, the page you're looking for doesn't exist or has been moved.</p>
+        <a href="/" class="home-link">Back to Typing Test</a>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 Burak Yakan</p>
+        <nav aria-label="Footer links" class="footer-links">
+            <a href="https://github.com/burakyakan/typing-test" target="_blank" rel="noopener noreferrer">Source Code</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/burakyakan" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://linkedin.com/in/burakyakan" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:burak@yakan.dev">Email</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://yakan.dev" target="_blank" rel="noopener noreferrer">yakan.dev</a>
+        </nav>
+    </footer>
+
+    <script>
+        const themeToggle = document.getElementById("theme-toggle");
+        const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+        const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            localStorage.setItem("theme", theme);
+            themeToggle.innerHTML = theme === "light" ? moonIcon : sunIcon;
+        }
+
+        const savedTheme = localStorage.getItem("theme") || "dark";
+        applyTheme(savedTheme);
+
+        themeToggle.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-theme");
+            applyTheme(current === "light" ? "dark" : "light");
+        });
+    </script>
+</body>
+</html>
