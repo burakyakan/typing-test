@@ -454,3 +454,13 @@ main > p {
     justify-content: center;
   }
 }
+
+.site-footer a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.site-footer a:hover {
+  color: var(--text-main);
+}

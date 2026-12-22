@@ -63,7 +63,7 @@ function canDeleteBack() {
 
 async function getQuotesText() {
   try {
-    const url = `/texts/quotes/english.json`;
+    const url = `/data/quotes/english.json`;
     const response = await fetch(url);
     const textData = await response.json();
     const textArray = textData.quotes;
@@ -79,7 +79,7 @@ async function getQuotesText() {
 
 async function getRandomWordsText() {
   try {
-    const url = `/texts/words/english_1k.json`;
+    const url = `/data/words/english_1k.json`;
     const response = await fetch(url);
     const textData = await response.json();
     const selectedWordsArray = [];
@@ -363,3 +363,8 @@ themeToggle.addEventListener("click", () => {
     hiddenTextInput.focus({ preventScroll: true });
   }
 });
+
+const yearElement = document.getElementById("year");
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
+}

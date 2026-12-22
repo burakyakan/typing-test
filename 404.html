@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 – Typing Test</title>
-    <meta name="robots" content="noindex">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <title>404 – Typing Test | yakan.dev</title>
+    <meta name="robots" content="noindex nofollow">
+    <meta name="theme-color" content="#1e2024">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/style.css">
     <style>
         .error-container {
@@ -91,6 +94,16 @@
           border-color: var(--text-dim);
           transform: translateY(-1px);
       }
+
+      .site-footer a {
+          color: var(--text-muted);
+          text-decoration: none;
+          transition: color 0.15s ease;
+      }
+
+      .site-footer a:hover {
+          color: var(--text-main);
+      }
     </style>
 </head>
 <body>
@@ -109,7 +122,7 @@
     </main>
 
     <footer class="site-footer">
-        <p>© 2026 Burak Yakan</p>
+        <p>© <span id="year">2026</span> Burak Yakan <span aria-hidden="true">·</span> Word lists by <a href="https://github.com/monkeytypegame/monkeytype" target="_blank" rel="noopener noreferrer">Monkeytype</a></p>
         <nav aria-label="Footer links" class="footer-links">
             <a href="https://github.com/burakyakan/typing-test" target="_blank" rel="noopener noreferrer">Source Code</a>
             <span aria-hidden="true">·</span>
@@ -141,6 +154,11 @@
             const current = document.documentElement.getAttribute("data-theme");
             applyTheme(current === "light" ? "dark" : "light");
         });
+
+        const yearElement = document.getElementById("year");
+        if (yearElement) {
+            yearElement.textContent = new Date().getFullYear();
+        }
     </script>
 </body>
 </html>
