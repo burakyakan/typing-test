@@ -17,8 +17,6 @@ const rawWpmText = document.getElementById("raw-wpm-text");
 const endResultBox = document.getElementById("end-result-box");
 const timeIsUpText = document.getElementById("time-is-up-text");
 
-const letterRegex = /^[\p{L}\p{N}\p{P}\p{S}\s]$/u;
-
 let pressCount = 0;
 let selectedTime = parseInt(localStorage.getItem("selectedTime"), 10) || 30;
 let selectedTextType = localStorage.getItem("selectedTextType") || "Quotes";
@@ -38,6 +36,12 @@ function updateCaret() {
     const rect = letters[currentIndex].getBoundingClientRect();
     hiddenTextInput.style.top = `${rect.top}px`;
     hiddenTextInput.style.left = `${rect.left}px`;
+
+    letters[currentIndex].scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest"
+    });
   }
 }
 
@@ -59,6 +63,45 @@ function canDeleteBack() {
   }
 
   return true;
+}
+
+function startTimer() {
+  if (pressCount > 0) return;
+
+  pressCount++;
+  textTypeSelectBox.style.pointerEvents = "none";
+  timeSelectBox.style.pointerEvents = "none";
+  timer.style.color = "#e2b714";
+  timer.style.fontWeight = "bold";
+  timer.style.fontSize = "30px";
+  timer.textContent = `${timeLeft}`;
+
+  countdown = setInterval(() => {
+    if (timeLeft <= 0) {
+      clearInterval(countdown);
+      timer.textContent = "Time is up!";
+      endResultBox.showModal();
+
+      const incorrectAmount = document.getElementsByClassName("incorrect").length;
+      const correctAmount = document.getElementsByClassName("correct").length;
+      const typedAmount = correctAmount + incorrectAmount;
+      percentage = typedAmount > 0 ? Math.round((correctAmount * 100) / typedAmount) : 0;
+
+      hiddenTextInput.readOnly = true;
+      textContainer.style.filter = "blur(3px)";
+
+      const netWpm = Math.max(0, Math.round((((typedAmount / 5) - (incorrectAmount / 5)) * 60) / selectedTime * 100) / 100);
+      const rawWpm = Math.round((typedAmount / 5) * (60 / selectedTime));
+
+      timeIsUpText.textContent = `Sorry, time is up :(`;
+      scoreboard.textContent = `${correctAmount}/${typedAmount} (${percentage}%) Correct`;
+      netWpmText.textContent = `Net Words per Minute (WPM): ${netWpm} [Incorrect words are not included]`;
+      rawWpmText.textContent = `Raw Words per Minute (WPM): ${rawWpm} [All keystrokes are calculated]`;
+    } else {
+      timeLeft--;
+      timer.textContent = `${timeLeft}`;
+    }
+  }, 1000);
 }
 
 async function getQuotesText() {
@@ -170,6 +213,8 @@ hiddenTextInput.addEventListener("input", () => {
   const inputValue = hiddenTextInput.value;
   const currentLetterSpan = letters[currentIndex];
   if (inputValue.length > currentIndex) {
+    startTimer();
+
     const typedChar = inputValue[currentIndex];
     const targetChar = currentLetterSpan.textContent;
 
@@ -215,10 +260,15 @@ hiddenTextInput.addEventListener("input", () => {
 });
 
 hiddenTextInput.addEventListener("keydown", (event) => {
+  if (hiddenTextInput.readOnly) {
+    event.preventDefault();
+    return;
+  }
+
   if (event.key === "Backspace") {
     event.preventDefault();
 
-    if (timeLeft < 0 || currentIndex === letters.length || hiddenTextInput.readOnly) {
+    if (timeLeft < 0 || currentIndex === letters.length) {
       return;
     }
 
@@ -255,59 +305,6 @@ restartButton.addEventListener("click", () => {
 
 playAgainButton.addEventListener("click", () => {
   location.reload();
-});
-
-hiddenTextInput.addEventListener("keydown", (event) => {
-  if (hiddenTextInput.readOnly) {
-    event.preventDefault();
-    return;
-  }
-
-  if (event.key.length !== 1) {
-    return;
-  }
-
-  if (event.key === " " || letterRegex.test(event.key)) {
-    textTypeSelectBox.style.pointerEvents = 'none';
-    timeSelectBox.style.pointerEvents = 'none';
-    timer.style.color = "#e2b714";
-    timer.style.fontWeight = "bold";
-    timer.style.fontSize = "30px";
-    timer.textContent = `${timeLeft}`;
-    if (pressCount === 0) {
-      pressCount++;
-
-      countdown = setInterval(() => {
-        if (timeLeft <= 0) {
-          clearInterval(countdown);
-          timer.textContent = "Time is up!";
-          endResultBox.showModal();
-
-          const incorrectAmount = document.getElementsByClassName("incorrect").length;
-          const correctAmount = document.getElementsByClassName("correct").length;
-          const typedAmount = correctAmount + incorrectAmount;
-          percentage = typedAmount > 0 ? Math.round((correctAmount * 100) / typedAmount) : 0;
-
-          hiddenTextInput.readOnly = true;
-          textContainer.style.filter = "blur(3px)";
-
-          const netWpm = Math.max(0, Math.round((((typedAmount / 5) - (incorrectAmount / 5)) * 60) / selectedTime * 100) / 100);
-          const rawWpm = Math.round((typedAmount / 5) * (60 / selectedTime));
-
-          timeIsUpText.textContent = `Sorry, time is up :(`;
-          scoreboard.textContent = `${correctAmount}/${typedAmount} (${percentage}%) Correct`;
-          netWpmText.textContent = `Net Words per Minute (WPM): ${netWpm} [Incorrect words are not included]`;
-          rawWpmText.textContent = `Raw Words per Minute (WPM): ${rawWpm} [All keystrokes are calculated]`;
-
-        } else {
-          timeLeft--;
-          timer.textContent = `${timeLeft}`;
-        }
-      }, 1000);
-    }
-  } else {
-    event.preventDefault();
-  }
 });
 
 timeButtons.forEach((button) => {
