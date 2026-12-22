@@ -176,7 +176,7 @@ async function loadText(textType) {
   renderWords(selectedText);
 }
 
-window.addEventListener("load", () => {
+document.addEventListener("DOMContentLoaded", () => {
   hiddenTextInput.focus({ preventScroll: true });
 
   textTypeButtons.forEach((btn) => {
@@ -186,6 +186,7 @@ window.addEventListener("load", () => {
       btn.classList.remove("active");
     }
   });
+  // ... kalanı aynı
 
   timeButtons.forEach((btn) => {
     if (parseInt(btn.textContent, 10) === selectedTime) {
