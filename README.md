@@ -26,6 +26,7 @@ A fast, minimalist typing speed and accuracy test built with HTML, CSS, and vani
 ## 📁 Project Structure
 
 ```text
+typing-test/
 ├── data/
 │   ├── quotes/
 │   │   └── english.json               # Quote dataset
