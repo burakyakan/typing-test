@@ -270,6 +270,7 @@ main > p {
 }
 
 #restart-button,
+#retry-same-button,
 #play-again-button {
   font-family: var(--font-sans);
   font-size: 0.9rem;
@@ -284,35 +285,46 @@ main > p {
   transition: all 0.15s ease;
 }
 
-#restart-button:hover,
-#play-again-button:hover {
+#restart-button:hover {
   background-color: #30343c;
   border-color: #434956;
   transform: translateY(-1px);
 }
 
-:root[data-theme="light"] #restart-button:hover,
-:root[data-theme="light"] #play-again-button:hover {
+:root[data-theme="light"] #restart-button:hover {
   background-color: var(--bg);
   border-color: #d1d5db;
 }
 
 #restart-button:active,
+#retry-same-button:active,
 #play-again-button:active {
   transform: translateY(0);
 }
 
+.result-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+#retry-same-button,
 #play-again-button {
+  margin-top: 0;
   background-color: var(--accent);
   color: #1a1c20;
   border-color: var(--accent);
   font-weight: 600;
-  margin-top: 1.25rem;
 }
 
-#play-again-button:hover {
+#retry-same-button:hover,
+#play-again-button:hover,
+:root[data-theme="light"] #retry-same-button:hover,
+:root[data-theme="light"] #play-again-button:hover {
   background-color: #f5c042;
   border-color: #f5c042;
+  transform: translateY(-1px);
 }
 
 #end-result-box {

@@ -2,6 +2,7 @@ const textContainer = document.getElementById("text-container");
 const hiddenTextInput = document.getElementById("hidden-text-input");
 const endText = document.getElementById("end-text");
 const restartButton = document.getElementById("restart-button");
+const retrySameButton = document.getElementById("retry-same-button");
 const playAgainButton = document.getElementById("play-again-button");
 const scoreboard = document.getElementById("scoreboard");
 const timer = document.getElementById("timer");
@@ -43,6 +44,52 @@ function updateCaret() {
       inline: "nearest"
     });
   }
+}
+
+function resetTest(loadNewText = false) {
+  clearInterval(countdown);
+  countdown = null;
+
+  pressCount = 0;
+  timeLeft = selectedTime;
+  elapsedTime = 0;
+  percentage = 0;
+  currentIndex = 0;
+
+  hiddenTextInput.value = "";
+  hiddenTextInput.readOnly = false;
+  textContainer.style.filter = "none";
+  if (endResultBox.open) {
+    endResultBox.close();
+  }
+
+  timer.style.display = "";
+  timer.style.color = "";
+  timer.style.fontWeight = "";
+  timer.style.fontSize = "";
+  timer.textContent = "";
+  startTypingText.style.display = "";
+  endText.textContent = "";
+  finishTimeText.textContent = "";
+  congrats.textContent = "";
+  timeIsUpText.textContent = "";
+  scoreboard.textContent = "";
+  netWpmText.textContent = "";
+  rawWpmText.textContent = "";
+
+  textTypeSelectBox.style.pointerEvents = "";
+  timeSelectBox.style.pointerEvents = "";
+
+  if (loadNewText) {
+    loadText(selectedTextType);
+  } else {
+    letters.forEach((letter) => {
+      letter.classList.remove("correct", "incorrect", "current-caret");
+    });
+    updateCaret();
+  }
+
+  hiddenTextInput.focus({ preventScroll: true });
 }
 
 function canDeleteBack() {
@@ -186,7 +233,6 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.classList.remove("active");
     }
   });
-  // ... kalanı aynı
 
   timeButtons.forEach((btn) => {
     if (parseInt(btn.textContent, 10) === selectedTime) {
@@ -301,11 +347,17 @@ hiddenTextInput.addEventListener("keydown", (event) => {
 });
 
 restartButton.addEventListener("click", () => {
-  location.reload();
+  resetTest(false);
 });
 
+if (retrySameButton) {
+  retrySameButton.addEventListener("click", () => {
+    resetTest(false);
+  });
+}
+
 playAgainButton.addEventListener("click", () => {
-  location.reload();
+  resetTest(true);
 });
 
 timeButtons.forEach((button) => {
