@@ -366,3 +366,11 @@ const yearElement = document.getElementById("year");
 if (yearElement) {
   yearElement.textContent = new Date().getFullYear();
 }
+
+const controlButtons = document.querySelectorAll(".text-type-btn, .time-btn");
+
+controlButtons.forEach((btn) => {
+  btn.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+  });
+});
